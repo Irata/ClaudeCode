@@ -14,6 +14,13 @@ History before 2026-09-16 is in the git log.
 
 ## [Unreleased]
 
+### Added
+
+- **`symlink.bat` links modules** — `modules/administrator/<mod>` is junctioned to
+  `administrator/modules/<mod>` and `modules/site/<mod>` to `modules/<mod>`, the same
+  way components and plugins are. **Action required:** re-run `symlink.bat` in any
+  project that already has a `modules/` folder (first case: BricksData).
+
 ### Fixed
 
 - **`init_joomla_project.bat` no longer overwrites an existing `CLAUDE.md`** — it

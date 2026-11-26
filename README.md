@@ -230,6 +230,7 @@ Creates Windows junction links from a repository's extension source directories 
 
 - **Components**: `admin/`, `site/`, `api/`, `media/` subdirectories
 - **Plugins**: auto-detects single-level and `group/name` directory structures
+- **Modules**: `modules/administrator/<mod>` → `administrator/modules/<mod>`, and `modules/site/<mod>` → `modules/<mod>`
 
 ### `agents/create_agent_symlinks.bat`, `includes/create_include_symlinks.bat`, `skills/create_skill_symlinks.bat`
 

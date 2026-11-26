@@ -10,6 +10,7 @@ REM
 REM Supports:
 REM   - Components: admin/, site/, api/, media/ subdirectories
 REM   - Plugins: auto-detects single-level and group/name structures
+REM   - Modules: modules/administrator/* and modules/site/*
 REM
 REM Requires: Administrator privileges (for mklink /J)
 REM ============================================================================
@@ -205,6 +206,47 @@ if exist "%REPO_DIR%\plugins\" (
                     )
                 )
             )
+        )
+    )
+)
+
+REM ============================================================================
+REM Module Linking
+REM   modules/administrator/{mod} -> administrator/modules/{mod}
+REM   modules/site/{mod}          -> modules/{mod}
+REM ============================================================================
+
+if exist "%REPO_DIR%\modules\administrator\" (
+    echo.
+    echo   Scanning administrator modules...
+    if not exist "%JOOMLA_INSTANCE%\administrator\modules" (
+        mkdir "%JOOMLA_INSTANCE%\administrator\modules"
+    )
+    for /d %%M in ("%REPO_DIR%\modules\administrator\*") do (
+        set "MOD_NAME=%%~nxM"
+        set "TARGET=%JOOMLA_INSTANCE%\administrator\modules\!MOD_NAME!"
+        if exist "!TARGET!" (
+            echo   SKIP: modules\administrator\!MOD_NAME! ^(already exists^)
+        ) else (
+            echo   LINK: modules\administrator\!MOD_NAME! -^> administrator\modules\!MOD_NAME!
+            mklink /J "!TARGET!" "%%M" >nul
+            set /a LINK_COUNT+=1
+        )
+    )
+)
+
+if exist "%REPO_DIR%\modules\site\" (
+    echo.
+    echo   Scanning site modules...
+    for /d %%M in ("%REPO_DIR%\modules\site\*") do (
+        set "MOD_NAME=%%~nxM"
+        set "TARGET=%JOOMLA_INSTANCE%\modules\!MOD_NAME!"
+        if exist "!TARGET!" (
+            echo   SKIP: modules\site\!MOD_NAME! ^(already exists^)
+        ) else (
+            echo   LINK: modules\site\!MOD_NAME! -^> modules\!MOD_NAME!
+            mklink /J "!TARGET!" "%%M" >nul
+            set /a LINK_COUNT+=1
         )
     )
 )
