@@ -64,6 +64,10 @@ set, and editing `lft`/`rgt` by hand corrupts every menu on the site.
 - **`store()` does not set the path correctly.** It sets `path` to the row's own alias, without
   its parent's (`com-x-menu-foo` rather than `com-x/com-x-menu-foo`). The script calls
   `rebuildPath()` after every write.
+- **A new row placed at `last-child` lands below rows meant to follow it.** When an entry is
+  added mid-list, every existing row after it in the manifest is moved to `last-child` as well,
+  in order (`placement()`), so one `--apply` ends in manifest order. Rows before the first
+  addition are not touched.
 - **A global `.sys.ini` shadows the component's own file.** Both `mod_menu` and `MenusHelper`
   load `com_x.sys.ini` from `administrator/language/` first, and read the component folder only
   if that fails. A copy left behind by an old real install means edits to the symlinked file in

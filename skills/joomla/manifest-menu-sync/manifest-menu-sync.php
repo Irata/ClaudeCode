@@ -568,6 +568,46 @@ function relativeTo(string $file): string
 }
 
 /**
+ * What to do with each submenu row, in manifest order: 'create', 'move' (to last-child),
+ * 'update' (in place) or 'skip'.
+ *
+ * Every write that places a row puts it at last-child, so manifest order holds only if every
+ * row after the first placed one is placed too. So:
+ * - a missing row is created, at the end;
+ * - once one row has gone to the end, every existing row after it in the manifest follows,
+ *   or a new entry declared mid-list would end up below the rows meant to come after it
+ *   (the 0.12.0 Locations entries did, and took a second --apply to put right);
+ * - a wrong order, a wrong parent or a new top-level row moves every row;
+ * - otherwise a row with field changes is updated where it is, and one without is skipped.
+ *
+ * @param   array<int, ?object>                   $children  Expected index => existing row, or null.
+ * @param   bool                                  $reorder   The existing rows are out of manifest order.
+ * @param   array<int, array<string, string[]>>   $changes   Expected index => differing fields.
+ * @param   bool                                  $hasTop    The top-level row already existed.
+ *
+ * @return  array<int, string>  Expected index => action.
+ */
+function placement(array $children, bool $reorder, array $changes, bool $hasTop): array
+{
+    $plan = [];
+    $tail = false;
+
+    foreach ($children as $i => $row) {
+        if (!$row) {
+            $plan[$i] = 'create';
+            $tail     = true;
+        } elseif ($tail || $reorder || !$hasTop || isset($changes[$i]['parent_id'])) {
+            $plan[$i] = 'move';
+            $tail     = true;
+        } else {
+            $plan[$i] = isset($changes[$i]) ? 'update' : 'skip';
+        }
+    }
+
+    return $plan;
+}
+
+/**
  * Writes the plan through Joomla's own Menu table, never raw SQL on lft/rgt: the menu is a
  * nested set, and the table is what keeps it consistent.
  */
@@ -642,24 +682,24 @@ function applyChanges(
     $topId = (int) $t->id;
     $t->rebuildPath($topId);
 
-    // 4. Submenus, in manifest order. When the order is wrong, every row is moved to
-    //    last-child in turn, which leaves them exactly in manifest order.
+    // 4. Submenus, in manifest order. See placement() for which rows are created, moved
+    //    to last-child, updated in place or left alone.
+    $plan = placement($children, $reorder, $changes, (bool) $top);   // keyed from 1, as $expected's submenus
+
     foreach (array_slice($expected, 1, null, true) as $i => $want) {
+        if ($plan[$i] === 'skip') {
+            continue;
+        }
+
         $row  = $children[$i];
         $data = $base + ['parent_id' => $topId] + array_intersect_key($want, array_flip(['title', 'alias', 'type', 'img', 'params', 'link']));
         $t    = $table();
 
         if ($row) {
-            $move = $reorder || isset($changes[$i]['parent_id']) || !$top;
-
-            if (!isset($changes[$i]) && !$move) {
-                continue;
-            }
-
             $t->load((int) $row->id);
         }
 
-        if (!$row || $move) {
+        if ($plan[$i] !== 'update') {
             $t->setLocation($topId, 'last-child');
         }
 
