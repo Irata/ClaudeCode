@@ -23,6 +23,13 @@ History before 2026-09-16 is in the git log.
 
 ### Fixed
 
+- **`/manifest-menu-sync` orders new submenu rows in one `--apply`** — every write
+  places a row at last-child, and existing rows were moved only when they were
+  already out of order among themselves. An entry declared mid-list was created
+  below the rows meant to follow it, and took a second `--apply` to reorder
+  (first case: com_entitydata 0.12.0's Locations entries). Once a row goes to the
+  end, every existing row after it in the manifest now follows.
+
 - **`init_joomla_project.bat` no longer overwrites an existing `CLAUDE.md`** — it
   copied the template over the file with no check, so re-running it on a live
   project (to pick up new skills, say) discarded a filled-in `CLAUDE.md`. It now
