@@ -163,7 +163,7 @@ scheduled or headless run can rely on.
 
 **Scope note.** The index is PhpStorm's own, so it understands this codebase far
 better than a standalone language server would. It still cannot see string-keyed
-resolution — `$this->getMVCFactory()->createModel('Inventoryitems01')` is a
+resolution — `$this->getMVCFactory()->createModel('Inventoryitems')` is a
 string, so find-usages reports no callers for a model that is used everywhere.
 Treat a "no callers" result on an MVC class as unproven, not as evidence.
 
