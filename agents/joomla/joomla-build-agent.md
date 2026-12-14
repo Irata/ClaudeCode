@@ -199,6 +199,42 @@ dir.plugins=${dir.source}/Plugins
 </project>
 ```
 
+## Rebuild Only What Changed
+
+**Build an installation zip only for an extension whose version has changed. Never rebuild every extension because one of them changed.**
+
+A built zip's file date, and the `<creationDate>` written into its manifest at build time, should both say when that version was made. If you rebuild an unchanged plugin, it gets today's date and the same version number. Then two zips of "1.3.0" carry different dates, and the date no longer tells you which release is which.
+
+The version is the test. The project rule is to bump the version before changing an extension, so an unchanged version means unchanged contents.
+
+- **One extension changed:** run that extension's own buildfile only, e.g. `Phing/com_example.xml`.
+- **A package (`pkg_*`):** rebuild only the members whose `{ext}.{version}.zip` does not yet exist in the output directory, and reuse the existing zip for every other member. The package zip itself is new, because the package's version changed.
+- **Copying a member zip into the package:** use `preservelastmodified="true"`, so the member keeps its own date inside the package.
+- **Never delete or overwrite an existing versioned zip to "refresh" it.** If an extension's code changed without a version bump, that is the mistake to fix: bump it first.
+- **Report what was built and what was reused.** For example: "built com_example 1.75.0; reused plg_task_example 1.2.0 (zip from 2026-11-02)".
+
+A package buildfile calls each member's build only when that version's zip is missing:
+
+```xml
+<!-- One block per member. Requires each member's version property (xmlproperty, as above). -->
+<if>
+    <not><available file="${outputdir}/plg_task_example.${tsk.extension.version}.zip" /></not>
+    <then>
+        <phing phingfile="${sourcedir}/Phing/plg_task_example.xml" target="build" inheritAll="false" haltOnFailure="true" />
+    </then>
+    <else>
+        <echo msg="plg_task_example ${tsk.extension.version}: zip exists, reused unchanged." />
+    </else>
+</if>
+
+<!-- Keep the member's own date inside the package. -->
+<copy file="${outputdir}/plg_task_example.${tsk.extension.version}.zip"
+      tofile="${targetdir}/packages/plg_task_example.zip"
+      preservelastmodified="true" overwrite="true" />
+```
+
+Whoever explicitly asks for a full rebuild (e.g. after the build template itself changed) gets one. Name it as such, and only then delete the old zips.
+
 ## Package Manifest for Multi-Extension Packages
 
 ### `pkg_{name}.xml`
@@ -299,6 +335,7 @@ Commit messages for extension changes MUST include the extension name and its cu
 3. **SQL update scripts** are additive — never modify existing ones
 4. **Package structure** must exactly match manifest declarations
 5. **Update server XML** must be valid and accessible
+6. **Rebuild only the extensions whose version changed.** An existing `{ext}.{version}.zip` is that release and is never rebuilt, so its date stays the date that version was made. See "Rebuild Only What Changed".
 
 ## Change Logging Protocol
 

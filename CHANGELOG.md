@@ -16,6 +16,15 @@ History before 2026-09-16 is in the git log.
 
 ### Added
 
+- **`joomla-build-agent`: rebuild only what changed.** Build a zip only for an
+  extension whose version changed. A package rebuilds only the members with no
+  `{ext}.{version}.zip` yet, reuses the rest, and copies them with
+  `preservelastmodified`. Rebuilding everything gave unchanged extensions a new
+  date under the same version, so the date no longer said when that version was
+  made. The section includes a Phing `<if>`/`<available>` pattern.
+  **Action required:** a project whose `pkg_*.xml` calls every member's build
+  without checking (first case: Emporium's `pkg_emporium.xml`) needs that pattern.
+
 - **`symlink.bat` links modules** — `modules/administrator/<mod>` is junctioned to
   `administrator/modules/<mod>` and `modules/site/<mod>` to `modules/<mod>`, the same
   way components and plugins are. **Action required:** re-run `symlink.bat` in any
