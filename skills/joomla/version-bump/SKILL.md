@@ -35,7 +35,7 @@ The order that avoids all of it:
    update file created under its final name
 2. Write the code, tagging every new or changed symbol `@since <that version>`
 3. Append schema changes to the SQL update file already named for this version
-4. `/ship` — commit, carrying `[V.R.M]` on the subject because the manifest changed
+4. `/ship-repo` — commit, carrying `[V.R.M]` on the subject because the manifest changed
 
 A bump discovered mid-change is the exception, not the pattern. When it happens,
 run the skill and then **re-check every `@since` already written in this change** —

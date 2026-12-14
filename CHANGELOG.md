@@ -30,6 +30,14 @@ History before 2026-09-16 is in the git log.
   way components and plugins are. **Action required:** re-run `symlink.bat` in any
   project that already has a `modules/` folder (first case: BricksData).
 
+### Changed
+
+- **`/ship` is now `/ship-repo`.** Claude Code gained a built-in `ship` command, which
+  took precedence, so the shared skill never loaded under its old name. Behaviour is
+  unchanged.
+  **Action required:** re-run `create_skill_symlinks.bat` in each project; it removes
+  the dead `ship` link and adds `ship-repo`.
+
 ### Fixed
 
 - **`/manifest-menu-sync` orders new submenu rows in one `--apply`** — every write

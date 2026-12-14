@@ -30,7 +30,7 @@ Replace those with the repositories actually mounted here. A repository's own
   through its junction and nowhere else. A repository added as a content root as
   well would be indexed twice, and every class would resolve to two files.
 - **Each repository is a separate git root.** A change spanning two of them is two
-  commits in two repositories, never one. `/ship` operates on one repository —
+  commits in two repositories, never one. `/ship-repo` operates on one repository —
   tell it which, or run it in that repository.
 - **Cross-repository calls are the reason for mounting them together.** One index
   means a consumer's call into a data layer resolves. It also means an edit in one

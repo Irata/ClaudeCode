@@ -24,7 +24,7 @@ ClaudeCode/
 │   │   └── version-bump/
 │   ├── pr-summary/
 │   ├── rebuild-includes/
-│   ├── ship/
+│   ├── ship-repo/
 │   ├── work-log/
 │   └── work-log-summary/
 ├── templates/
@@ -130,7 +130,7 @@ Skill files live in `.claude/skills/` within each project and provide Claude Cod
 | **work-log-summary** | Consolidates every project's work log into one file outside any project — a date-ordered table of date, day, project and work performed, then days worked per project per month — as the starting point for invoicing |
 | **pr-summary** | Summarises the commits on the current branch into a markdown Pull Request description |
 | **rebuild-includes** | Regenerates the `available-agents.md` and `available-skills.md` include catalogues from the agent and skill source files |
-| **ship** | Commits the working tree as one commit per extension, merges to `main`, deletes the branch, and pushes — writing and releasing `CHANGELOG.md` entries where a repository keeps one |
+| **ship-repo** | Commits the working tree as one commit per extension, merges to `main`, deletes the branch, and pushes — writing and releasing `CHANGELOG.md` entries where a repository keeps one |
 | **version-bump** | Bumps the extension version in the manifest XML — `<version>` and `<creationDate>` — and creates the matching SQL update file. Run it at the start of a change, before writing code *(under joomla/)* |
 
 ## Templates
@@ -317,7 +317,7 @@ All agent, include, and skill files are maintained in this single repository. Ra
     ├── agents\    →  <REPOS_DIR>\ClaudeCode\agents\
     ├── includes\  →  <REPOS_DIR>\ClaudeCode\includes\
     └── skills\
-        ├── ship\          →  <REPOS_DIR>\ClaudeCode\skills\ship\
+        ├── ship-repo\     →  <REPOS_DIR>\ClaudeCode\skills\ship-repo\
         ├── version-bump\  →  <REPOS_DIR>\ClaudeCode\skills\joomla\version-bump\
         └── ...
 ```

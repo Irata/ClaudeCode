@@ -7,7 +7,7 @@
 | `/conversation-log` | Record prompts and responses from the current Claude Code session into a structured conversation log | `/conversation-log` |
 | `/pr-summary` | Summarise the commits on the current branch and write a markdown file suitable for pasting into a Pull Request description | `/pr-summary [base-branch]` |
 | `/rebuild-includes` | Regenerate the dynamic include files (available-agents.md and available-skills.md) by scanning agent and skill directories for frontmatter | `/rebuild-includes` |
-| `/ship` | Commit the working tree as scoped per-extension Conventional Commits, then merge to main, delete the branch and push | `/ship` |
+| `/ship-repo` | Commit the working tree as scoped per-extension Conventional Commits, then merge to main, delete the branch and push | `/ship-repo` |
 | `/work-log` | Scan the repository for file modifications and append structured daily entries to the project work log | `/work-log include today` |
 | `/work-log-summary` | Consolidate every project's work log into one date-ordered table — date, day, project, work performed — with days worked per project per month, as the starting point for invoicing | `/work-log-summary [yyyy-MM or yyyy-MM-dd yyyy-MM-dd] [csv]` |
 

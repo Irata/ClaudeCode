@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-repo
 description: Commit the working tree as scoped per-extension Conventional Commits, then merge to main, delete the branch and push
 disable-model-invocation: true
 argument-hint: (none) | commit | merge | push | --keep-branch

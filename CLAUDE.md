@@ -21,7 +21,7 @@ repository. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   project, client or site names, and nothing machine-specific presented as though
   it applies everywhere.
 - Changes with no effect on what ships need no entry.
-- When `main` is pushed, `[Unreleased]` becomes a dated section. `/ship` step 7
+- When `main` is pushed, `[Unreleased]` becomes a dated section. `/ship-repo` step 7
   describes how.
 
 ## Commit Messages
