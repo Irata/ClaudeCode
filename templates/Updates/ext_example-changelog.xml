@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Changelog for {{EXTENSION}}. Copy to Updates/{{EXTENSION}}-changelog.xml.
+
+    One <changelog> block per version, newest first. Joomla shows only the block whose
+    version equals the version being viewed. /version-bump opens a block; each commit
+    that changes what ships adds its items to it. A released block is sealed.
+
+    Sections (omit empty ones): security, fix, language, addition, change, remove, note.
+    element/type follow the update XML: a plugin's element is the plugin name only.
+-->
+<changelogs>
+    <changelog>
+        <element>{{ELEMENT}}</element>
+        <type>{{TYPE}}</type>
+        <version>{{VERSION}}</version>
+        <note>
+            <item>Update server enabled: future versions arrive through System - Update - Extensions.</item>
+        </note>
+    </changelog>
+</changelogs>

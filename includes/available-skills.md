@@ -17,4 +17,5 @@
 |-------|-------------|---------|
 | `/language-audit` | Audit a Joomla extension's language constants — missing, unused, malformed, duplicated and untranslated — including the messages Joomla builds implicitly from $text_prefix | `/language-audit [path] [--lang=en-GB] [--prefix=COM_EXAMPLE]` |
 | `/manifest-menu-sync` | Bring a development Joomla instance's administrator menu into line with a component manifest's `<menu>`/`<submenu>` — add new entries, remove stale ones, fix renamed keys and order — and confirm every menu language key resolves, without reinstalling the component | `/manifest-menu-sync [path] [--joomla=ROOT] [--lang=en-GB] [--apply]` |
-| `/version-bump` | Bump the V.R.M version across manifest XML, Phing build file, and SQL update file for any Joomla extension project | `/version-bump modification` |
+| `/release-update` | Stage a Joomla extension release for its update server — build the zip if this version has none, verify version, changelog and URLs, and write the update XML, changelog and zip to the local staging folder ready to upload | `/release-update plg_user_example` |
+| `/version-bump` | Bump the V.R.M version across the manifest XML, SQL update file and update-server changelog for any Joomla extension project, verifying the manifest is wired to run schema updates | `/version-bump modification` |

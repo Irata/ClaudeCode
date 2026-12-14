@@ -5,10 +5,14 @@ REM ============================================================================
 REM Joomla Project Initialization Script
 REM
 REM This script automates new Joomla project setup:
-REM   1. Prompts for project details
+REM   1. Prompts for project details, including the update server
 REM   2. Creates PHPStorm project directory with .claude structure
 REM   3. Runs agent and include symlink scripts
-REM   4. Generates customized CLAUDE.md from template
+REM   4. Generates customized CLAUDE.md from template, with its Update Server
+REM      section - appended to a kept CLAUDE.md that lacks one
+REM
+REM Re-run it on an existing project, keeping its CLAUDE.md, to add sections that
+REM later versions of the templates introduced.
 REM ============================================================================
 
 REM --- Check for Administrator privileges and self-elevate if needed ---
@@ -93,6 +97,28 @@ if "!DB_CONN!"=="" (
     set DB_CONN=%PROJECT_NAME%_dev
 )
 
+echo.
+echo The update server is where Joomla sites fetch this project's extension updates
+echo and changelogs; each extension gets {URL}/{ext}/. The staging directory is the
+echo local mirror /release-update writes to, for you to upload by FTP. Both go into
+echo CLAUDE.md. Press Enter for the config.bat value; enter - to leave it out.
+set "UPD_URL=!UPDATE_SERVER_URL!"
+set "UPD_INPUT="
+set /p UPD_INPUT="Update server base URL [!UPDATE_SERVER_URL!]: "
+if not "!UPD_INPUT!"=="" set "UPD_URL=!UPD_INPUT!"
+if "!UPD_URL!"=="-" set "UPD_URL="
+set "UPD_STAGE=!UPDATE_STAGING_DIR!"
+if not "!UPD_URL!"=="" (
+    set "UPD_INPUT="
+    set /p UPD_INPUT="Update staging directory [!UPDATE_STAGING_DIR!]: "
+    if not "!UPD_INPUT!"=="" set "UPD_STAGE=!UPD_INPUT!"
+)
+if "!UPD_URL!"=="" (
+    set "UPD_LABEL=none"
+) else (
+    set "UPD_LABEL=!UPD_URL! - staged in !UPD_STAGE!"
+)
+
 REM --- Define paths ---
 set PROJECT_DIR=%PROJECTS_DIR%\%PROJECT_NAME%
 set CLAUDE_DIR=%PROJECT_DIR%\.claude
@@ -121,6 +147,7 @@ if "!MULTI_REPO!"=="1" (
 )
 echo   Domain:      !DOMAIN!
 echo   DB Conn:     !DB_CONN!
+echo   Updates:     !UPD_LABEL!
 echo   Project Dir: %PROJECT_DIR%
 echo ============================================
 echo.
@@ -134,7 +161,7 @@ if /i not "%CONFIRM%"=="Y" (
 
 REM --- Step 1: Create project directory structure ---
 echo.
-echo [1/10] Creating project directory structure...
+echo [1/12] Creating project directory structure...
 
 if not exist "%PROJECT_DIR%" (
     mkdir "%PROJECT_DIR%"
@@ -156,9 +183,9 @@ if not exist "%CLAUDE_DIR%" (
 REM --- Step 2: Create CLAUDE.md from template ---
 echo.
 if "!MULTI_REPO!"=="1" (
-    echo [2/10] Generating the thin project CLAUDE.md from template...
+    echo [2/12] Generating the thin project CLAUDE.md from template...
 ) else (
-    echo [2/10] Generating CLAUDE.md from template...
+    echo [2/12] Generating CLAUDE.md from template...
 )
 
 if not exist "%TEMPLATE%" (
@@ -228,9 +255,28 @@ echo   Generated: %PROJECT_DIR%\CLAUDE.md
 
 :claude_md_done
 
-REM --- Step 3: Create .claude documentation stubs ---
+REM --- Step 3: Update Server section in CLAUDE.md ---
+REM Runs whether CLAUDE.md was just generated or kept: a fresh file has the
+REM {{UPDATE_SERVER_SECTION}} placeholder replaced, a kept file without the
+REM section has it appended. This is how an existing project picks it up.
 echo.
-echo [3/10] Creating .claude documentation files...
+echo [3/12] Update Server section in CLAUDE.md...
+
+REM An empty "" argument is dropped by powershell -File, so -Url is only passed
+REM when there is a URL. Without it the script removes the placeholder.
+set "UPD_ARGS="
+if not "!UPD_URL!"=="" set "UPD_ARGS=-Url "!UPD_URL!" -StagingDir "!UPD_STAGE!""
+set "UPD_RESULT="
+for /f "usebackq delims=" %%R in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%CLAUDECODE_DIR%\scripts\Add-UpdateServerSection.ps1" -ClaudeMd "%PROJECT_DIR%\CLAUDE.md" !UPD_ARGS!`) do set "UPD_RESULT=%%R"
+if "!UPD_RESULT!"=="inserted" echo   Added: Update Server section
+if "!UPD_RESULT!"=="appended" echo   Appended: Update Server section to the existing CLAUDE.md
+if "!UPD_RESULT!"=="present"  echo   Exists: Update Server section - left unchanged
+if "!UPD_RESULT!"=="skipped"  echo   Skipped: no update server URL given
+if "!UPD_RESULT!"=="" echo   Warning: the Update Server section could not be written. Check CLAUDE.md manually.
+
+REM --- Step 4: Create .claude documentation stubs ---
+echo.
+echo [4/12] Creating .claude documentation files...
 
 REM Create project-ecosystem.md stub
 set "ECOSYSTEM_FILE=%CLAUDE_DIR%\project-ecosystem.md"
@@ -398,34 +444,34 @@ if not exist "!ARCH_FILE!" (
     echo   Exists: !ARCH_FILE!
 )
 
-REM --- Step 4: Run agent symlinks ---
+REM --- Step 5: Run agent symlinks ---
 echo.
-echo [4/10] Creating agent symlinks...
+echo [5/12] Creating agent symlinks...
 echo   (You will be prompted for each agent)
 echo.
 
 REM Pipe project name to avoid re-prompting (symlink scripts prompt for name first)
 echo !PROJECT_NAME!| call "%AGENTS_SCRIPT%"
 
-REM --- Step 5: Run include symlinks ---
+REM --- Step 6: Run include symlinks ---
 echo.
-echo [5/10] Creating include symlinks...
+echo [6/12] Creating include symlinks...
 echo   (You will be prompted for each include)
 echo.
 
 echo !PROJECT_NAME!| call "%INCLUDES_SCRIPT%"
 
-REM --- Step 6: Run skill symlinks ---
+REM --- Step 7: Run skill symlinks ---
 echo.
-echo [6/10] Creating skill symlinks...
+echo [7/12] Creating skill symlinks...
 echo   (You will be prompted for each skill)
 echo.
 
 echo !PROJECT_NAME!| call "%SKILLS_SCRIPT%"
 
-REM --- Step 7: Symlink symlink.bat into repository ---
+REM --- Step 8: Symlink symlink.bat into repository ---
 echo.
-echo [7/10] Linking symlink.bat into repository...
+echo [8/12] Linking symlink.bat into repository...
 
 if "!MULTI_REPO!"=="1" (
     echo   Skipped: no single repository. Link symlink.bat into each one as you add it.
@@ -446,9 +492,9 @@ if not exist "%SYMLINK_SOURCE%" (
 
 :after_symlink
 
-REM --- Step 8: Copy Phing build templates ---
+REM --- Step 9: Copy Phing build templates ---
 echo.
-echo [8/10] Copying Phing build templates...
+echo [9/12] Copying Phing build templates...
 
 if "!MULTI_REPO!"=="1" (
     echo   Skipped: no single repository. Copy templates\Phing into each one as you add it.
@@ -474,9 +520,37 @@ for %%F in ("!PHING_TEMPLATE_DIR!\*.xml") do (
 
 :after_phing
 
-REM --- Step 9: Symlink utility scripts into project directory ---
+REM --- Step 10: Copy update server templates ---
 echo.
-echo [9/10] Linking utility scripts into project directory...
+echo [10/12] Copying update server templates...
+
+if "!MULTI_REPO!"=="1" (
+    echo   Skipped: no single repository. Copy templates\Updates into each one as you add it.
+    goto :after_updates
+)
+
+set "UPDATES_TEMPLATE_DIR=%CLAUDECODE_DIR%\templates\Updates"
+set "UPDATES_DEST_DIR=%REPOS_DIR%\!REPO_NAME!\Updates"
+
+if not exist "!UPDATES_DEST_DIR!" (
+    mkdir "!UPDATES_DEST_DIR!"
+    echo   Created: !UPDATES_DEST_DIR!
+)
+
+for %%F in ("!UPDATES_TEMPLATE_DIR!\*.xml") do (
+    if not exist "!UPDATES_DEST_DIR!\%%~nxF" (
+        copy "%%F" "!UPDATES_DEST_DIR!\%%~nxF" >nul
+        echo   Copied: %%~nxF
+    ) else (
+        echo   Exists: %%~nxF
+    )
+)
+
+:after_updates
+
+REM --- Step 11: Symlink utility scripts into project directory ---
+echo.
+echo [11/12] Linking utility scripts into project directory...
 
 REM init_joomla_project.bat
 if exist "%PROJECT_DIR%\init_joomla_project.bat" (
@@ -502,7 +576,7 @@ if exist "%PROJECT_DIR%\create_skill_symlinks.bat" (
     echo   Linked: create_skill_symlinks.bat
 )
 
-REM --- Step 10: Summary ---
+REM --- Step 12: Summary ---
 echo.
 echo ============================================
 echo   Project Initialization Complete
@@ -521,7 +595,9 @@ if "!MULTI_REPO!"=="1" (
 ) else (
     echo   Symlink: %REPOS_DIR%\!REPO_NAME!\symlink.bat -^> ClaudeCode\symlink.bat
     echo   Phing:   %REPOS_DIR%\!REPO_NAME!\Phing\
+    echo   Updates: %REPOS_DIR%\!REPO_NAME!\Updates\ ^(examples - see includes\joomla-update-server.md^)
 )
+echo   Update server: !UPD_LABEL!
 echo.
 echo   Utility scripts in project directory:
 echo     init_joomla_project.bat -^> ClaudeCode\init_joomla_project.bat

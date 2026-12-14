@@ -1,0 +1,16 @@
+## Update Server
+
+<!--
+  Written by init_joomla_project.bat from UPDATE_SERVER_URL and
+  UPDATE_STAGING_DIR in config.bat. Re-running the script on a project whose
+  CLAUDE.md lacks this section appends it. The rules are in the include below;
+  only this project's values live here.
+-->
+
+- **Update Server URL**: `{{UPDATE_SERVER_URL}}` — each extension at `{{UPDATE_SERVER_URL}}/{ext}/`
+- **Staging Directory**: `{{UPDATE_STAGING_DIR}}` — mirrors the server; upload `{{UPDATE_STAGING_DIR}}\{ext}\` to `{{UPDATE_SERVER_URL}}/{ext}/` by FTP, zip first, update XML last
+
+Release workflow: `/version-bump` (opens the changelog block) → work, each commit
+adds its changelog items → `/release-update {ext}` → upload.
+
+@includes/joomla-update-server.md

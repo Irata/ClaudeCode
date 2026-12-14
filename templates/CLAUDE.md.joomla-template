@@ -29,6 +29,8 @@
 - **Phing Configuration**: `E:\repositories\{{REPO_NAME}}\build.xml`
 - **Work Log**: `E:\repositories\{{REPO_NAME}}\Files\work-log.md`
 
+{{UPDATE_SERVER_SECTION}}
+
 ## Database
 
 - **Connection Name**: {{DB_CONNECTION_NAME}}
@@ -316,10 +318,11 @@ rather than writing a status file.
 ### Building a Release Package
 
 ```
-1. Update version in manifest.xml
-2. Update SQL schemas for migrations
-3. Invoke: joomla-build-agent "Build release package for v1.0.0"
-4. Package created at: E:\repositories\{{REPO_NAME}}\build\
+1. /version-bump <level> at the start of the change (manifest, SQL file, changelog block)
+2. Commit as you go; each commit adds its items to Updates/{ext}-changelog.xml
+3. /release-update {ext} - builds the zip if this version has none, then stages
+   update XML, changelog and zip for the update server
+4. Upload the staged folder (see Update Server)
 ```
 
 ### Migrating from Joomla 4

@@ -46,3 +46,5 @@ so a repository opened on its own carries them too.
 @includes/available-agents.md
 
 @includes/available-skills.md
+
+{{UPDATE_SERVER_SECTION}}

@@ -49,14 +49,13 @@ E:\repositories\{name}\
 │   ├── build.xml              — Main Phing build file
 │   ├── build.properties       — Build configuration properties
 │   └── {ext}-fileset.xml      — File set definitions per extension
-├── packages\                   — Output directory for built packages
-│   ├── com_{name}-{version}.zip
-│   ├── mod_{name}-{version}.zip
-│   ├── plg_{group}_{name}-{version}.zip
-│   └── pkg_{name}-{version}.zip
-└── updates\
-    └── update.xml             — Update server manifest
+└── Updates\                   — Update server sources, one pair per extension
+    ├── {ext}-update.xml       — static metadata; staged copy written by /release-update
+    └── {ext}-changelog.xml    — one <changelog> block per version
 ```
+
+Zips are written outside the repository, to the build directory (`BUILD_DIR` in
+`config.bat`, `E:\Extensions\install_files\` by default), as `{ext}.{version}.zip`.
 
 ## Version Source — Read From the Manifest, Never Duplicated
 
@@ -252,32 +251,23 @@ Whoever explicitly asks for a full rebuild (e.g. after the build template itself
         <file type="plugin" id="plg_system_{name}" group="system">plg_system_{name}-1.0.0.zip</file>
         <file type="plugin" id="plg_webservices_{name}" group="webservices">plg_webservices_{name}-1.0.0.zip</file>
     </files>
+    <changelogurl>{UPDATE_SERVER_URL}/pkg_{name}/pkg_{name}-changelog.xml</changelogurl>
     <updateservers>
-        <server type="extension" name="{Name} Updates">https://example.com/updates/update.xml</server>
+        <server type="extension" priority="1" name="{Name}">{UPDATE_SERVER_URL}/pkg_{name}/pkg_{name}-update.xml</server>
     </updateservers>
 </extension>
 ```
 
-## Update Server XML
+Only the package carries `<updateservers>`; members keep `<changelogurl>` but never a
+server of their own. See *Packages* in `includes/joomla-update-server.md`.
 
-### `updates/update.xml`
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<updates>
-    <update>
-        <name>{Extension Name}</name>
-        <description>{Extension Name} Update</description>
-        <element>com_{name}</element>
-        <type>component</type>
-        <version>1.0.0</version>
-        <downloads>
-            <downloadurl type="full" format="zip">https://example.com/downloads/com_{name}-1.0.0.zip</downloadurl>
-        </downloads>
-        <targetplatform name="joomla" version="5.*"/>
-        <php_minimum>8.3</php_minimum>
-    </update>
-</updates>
-```
+## Update Server
+
+Everything about update servers — manifest elements, the update and changelog XML
+formats, per-type `element`/`client`/`folder` values, packages, staging and upload —
+is in `includes/joomla-update-server.md`. Releases are staged with `/release-update`,
+which runs `scripts/Publish-JoomlaUpdate.ps1`. Do not hand-write a staged update XML:
+the script sets every element that must match the manifest and the zip.
 
 ## Version Management
 
@@ -295,7 +285,7 @@ Whoever explicitly asks for a full rebuild (e.g. after the build template itself
 1. Extension manifest XML (`<version>`) — e.g. `admin/com_{name}/{name}.xml` — **the single source of truth**
 2. SQL update script filename (`sql/updates/mysql/{version}.sql`)
 3. Package manifest if applicable (`pkg_{name}.xml`)
-4. Changelog
+4. `Updates/{ext}-changelog.xml` — a new block for the version (`/version-bump` opens it)
 
 **The Phing build file is NOT in this list.** It reads `<version>` from the manifest at build time via `xmlproperty` (see "Version Source — Read From the Manifest, Never Duplicated"). If a Phing file in a project still carries a hardcoded `version` property, the `version-bump` skill converts it to the manifest-read pattern on the next bump — never edit the literal number.
 
@@ -317,6 +307,9 @@ Before distribution, verify:
 - [ ] `access.xml` and `config.xml` are included (components)
 - [ ] Script file (`script.php`) handles install/update/uninstall if needed
 - [ ] No development files included (.git, tests/, node_modules/, etc.)
+- [ ] Update server enabled: manifest has `<changelogurl>` and (unless a package member) `<updateservers>` following `{UPDATE_SERVER_URL}/{ext}/{ext}-….xml`
+- [ ] `Updates/{ext}-changelog.xml` has a non-empty block for this version
+- [ ] Staged with `/release-update`, not by hand
 
 ## Git Commit Message Convention
 
@@ -334,7 +327,7 @@ Commit messages for extension changes MUST include the extension name and its cu
 2. **Always update version** consistently across all files
 3. **SQL update scripts** are additive — never modify existing ones
 4. **Package structure** must exactly match manifest declarations
-5. **Update server XML** must be valid and accessible
+5. **Update server files are staged by the script**, never hand-edited, and a released version is never re-staged with a different zip
 6. **Rebuild only the extensions whose version changed.** An existing `{ext}.{version}.zip` is that release and is never rebuilt, so its date stays the date that version was made. See "Rebuild Only What Changed".
 
 ## Change Logging Protocol

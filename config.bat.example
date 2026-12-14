@@ -23,3 +23,13 @@ REM Project directories /work-log-summary leaves out, as semicolon-separated
 REM wildcards. A backup or copy of a repository carries a copy of its work log,
 REM and would count the same days twice. Optional.
 SET WORK_LOG_EXCLUDE=* - backup;* - Copy
+REM Where Phing writes installation zips ({ext}.{version}.zip). Optional:
+REM defaults to E:\Extensions\install_files.
+SET BUILD_DIR=E:\Extensions\install_files
+
+REM Joomla update server. The base URL each extension's update folder sits under
+REM ({UPDATE_SERVER_URL}/{ext}/), and the local folder that mirrors it, where
+REM /release-update stages files for upload. init_joomla_project.bat writes both
+REM into each project's CLAUDE.md. See includes\joomla-update-server.md.
+SET UPDATE_SERVER_URL=https://www.example.com/updates
+SET UPDATE_STAGING_DIR=E:\Extensions\updateserver

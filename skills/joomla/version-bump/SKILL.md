@@ -1,6 +1,6 @@
 ---
 name: version-bump
-description: Bump the V.R.M version across the manifest XML and SQL update file for any Joomla extension project, verifying the manifest is wired to run schema updates
+description: Bump the V.R.M version across the manifest XML, SQL update file and update-server changelog for any Joomla extension project, verifying the manifest is wired to run schema updates
 disable-model-invocation: true
 argument-hint: modification|release|version|X.Y.Z
 ---
@@ -116,6 +116,21 @@ rename, no reconciliation. Two situations therefore arise:
    - **Manifest XML** — update the `<version>` tag to the new version
    - **Manifest XML** — update the `<creationDate>` to today's date in `YYYY-MM-DD` format (e.g. `<creationDate>2026-04-08</creationDate>`)
 
+7a. **Open the changelog block**, when the repository has `Updates/{ext}-changelog.xml`
+   for this extension (the update server is enabled — see
+   `includes/joomla-update-server.md`):
+   - Insert a new `<changelog>` block **first** in `<changelogs>`, with the same
+     `<element>` and `<type>` as the block below it and `<version>` set to the new
+     version, and no sections yet. Items are added by the commits that make the
+     change, not here.
+   - If a block for the new version already exists, leave it.
+   - If the previous version's block is empty, say so: that version shipped (or will
+     be staged) with nothing to show under Changelog.
+   - Package (`pkg_*`): do nothing — `/release-update` generates its block.
+   - No `Updates/` file but the user wants this release on the update server: this
+     bump is the moment to enable it — follow *Enabling an Existing Extension* in the
+     include.
+
 8. **Check the Phing build file** — do **not** edit a version number into it.
 
    The manifest XML is the single source of truth. Current Phing build files read the version at build time:
@@ -145,6 +160,7 @@ rename, no reconciliation. Two situations therefore arise:
    - List all files created, renamed, or modified
    - State whether the manifest already had `<update><schemas>`, or whether it was added — and if added, list every update file that received a `/** CAN FAIL **/` guard and why
    - State whether the Phing build file already read the version from the manifest, or was converted
+   - State whether a changelog block was opened in `Updates/{ext}-changelog.xml`, or why not
    - If the SQL file was renamed, show the old and new filenames
    - If the SQL file contains schema changes, remind the user to review it
    - If the SQL file is just the placeholder marker, remind the user to add any required ALTER TABLE statements if database changes are included in this release

@@ -21,6 +21,7 @@ ClaudeCode/
 │   ├── create_skill_symlinks.bat
 │   ├── conversation-log/
 │   ├── joomla/
+│   │   ├── release-update/
 │   │   └── version-bump/
 │   ├── pr-summary/
 │   ├── rebuild-includes/
@@ -31,10 +32,14 @@ ClaudeCode/
 │   ├── CLAUDE.md.joomla-template
 │   ├── CLAUDE.md.joomla-frontend-template
 │   ├── Phing/
+│   ├── Updates/
+│   ├── CLAUDE.md.update-server-section
 │   ├── phpstan.neon.dist
 │   └── (project-ecosystem templates)
 ├── scripts/
+│   ├── Add-UpdateServerSection.ps1
 │   ├── Link-ClaudeShared.ps1
+│   ├── Publish-JoomlaUpdate.ps1
 │   ├── Set-PhpStormPathMappings.ps1
 │   └── Summarise-WorkLogs.ps1
 ├── docs/
@@ -69,7 +74,7 @@ Agent files live in `.claude/agents/` within each project and provide Claude Cod
 | **joomla-module-builder** | Builds modules using the Joomla dispatcher pattern with helper factory DI |
 | **joomla-less-builder** | Scaffolds a layered LESS → CSS stylesheet structure in a component's media folder, compiles it (PhpStorm File Watcher or `lessc`), and registers the CSS in `joomla.asset.json` |
 | **joomla-plugin-builder** | Creates plugins for any event group using the subscriber/dispatcher pattern |
-| **joomla-build-agent** | Manages Phing build files, extension packaging, version management, and update server XML |
+| **joomla-build-agent** | Manages Phing build files, extension packaging and version management; update servers per `joomla-update-server.md` |
 | **joomla-code-reviewer** | Reviews code against the project's written standards with concrete, greppable checks — DRY and data-access layering, class naming, schema lifecycle, `@since` and manifest versioning, and the defects these extensions have actually shipped |
 | **joomla-security-auditor** | Audits for SQL injection, XSS, CSRF, ACL gaps, and file upload vulnerabilities |
 | **joomla-performance-agent** | Analyses N+1 queries, caching opportunities, and asset loading optimisation |
@@ -111,6 +116,7 @@ This means every agent and conversation in the project automatically has access 
 | **joomla-custom-form-fields.md** | Custom form field patterns — configured-vocabulary and single-lookup fields, and the traps in each |
 | **joomla-di-patterns.md** | Dependency injection patterns — service providers, container registration, and factory patterns |
 | **joomla-events-system.md** | Joomla event system — dispatching, subscribing, and event class conventions |
+| **joomla-update-server.md** | Joomla update server — manifest elements, update and changelog XML formats, how Joomla matches an update to an installed extension, packages, and the staging-then-upload release workflow |
 | **joomla-depreciated.md** | Deprecated Joomla patterns to avoid — legacy APIs, removed features, and migration paths |
 | **joomla-chunked-import-pattern.md** | Chunked data import/migration pattern — config-driven chunk sizing, AJAX + CLI chunking to avoid timeouts, and validate-via-Table/write-via-direct-SQL |
 | **joomla-table-check-helpers-pattern.md** | Composable `Table::check()` helpers — why a genuinely empty nullable date cannot be saved under `STRICT_TRANS_TABLES`, why the fix is never an `ALTER`, auto-detecting date columns from field metadata, and the `default="NOW"` that hides the problem |
@@ -131,7 +137,8 @@ Skill files live in `.claude/skills/` within each project and provide Claude Cod
 | **pr-summary** | Summarises the commits on the current branch into a markdown Pull Request description |
 | **rebuild-includes** | Regenerates the `available-agents.md` and `available-skills.md` include catalogues from the agent and skill source files |
 | **ship-repo** | Commits the working tree as one commit per extension, merges to `main`, deletes the branch, and pushes — writing and releasing `CHANGELOG.md` entries where a repository keeps one |
-| **version-bump** | Bumps the extension version in the manifest XML — `<version>` and `<creationDate>` — and creates the matching SQL update file. Run it at the start of a change, before writing code *(under joomla/)* |
+| **release-update** | Stages a release for the update server — builds the zip if this version has none, verifies version, changelog and URLs, and writes update XML, changelog and zip to the local staging folder for upload *(under joomla/)* |
+| **version-bump** | Bumps the extension version in the manifest XML — `<version>` and `<creationDate>` — creates the matching SQL update file, and opens the version's update-server changelog block. Run it at the start of a change, before writing code *(under joomla/)* |
 
 ## Templates
 
@@ -142,6 +149,8 @@ Templates provide starting points for new projects and extensions. They contain 
 | **CLAUDE.md.joomla-template**                   | Main project CLAUDE.md template — includes project configuration, namespace conventions, agent orchestration workflow, and all `@includes/` references |
 | **CLAUDE.md.joomla-frontend-template**          | Front-end/template design project CLAUDE.md — CSS architecture, template overrides, accessibility, and performance budgets. Copy it by hand; no init script generates it |
 | **Phing/**                                      | Build XML templates copied into extension repositories for packaging and deployment                                                            |
+| **Updates/**                                    | Example update and changelog XML copied into extension repositories as `Updates/{ext}-update.xml` and `Updates/{ext}-changelog.xml` |
+| **CLAUDE.md.update-server-section**             | The Update Server section the init script puts into a project CLAUDE.md, with the server URL and staging directory from `config.bat` |
 | **joomla-canonical-references.md.example**      | Starting point for `includes/joomla-canonical-references.md`, the gitignored table of which extension is canonical for which pattern |
 | **phpstan.neon.dist**                           | PHPStan configuration for an extension repository — copy to `phpstan.neon` and set the extension, Joomla instance, and sibling extensions      |
 | **project-ecosystem.accountdata-template.md**   | Data model template for accounting/financial extensions                                                                                        |
@@ -167,6 +176,9 @@ Edit `config.bat` to match your directory layout:
 | `JOOMLA_DIR` | Where local Joomla instances live | `E:\www` |
 | `WORK_LOG_SUMMARY` | The file `/work-log-summary` writes. Optional | `work-log-summary.md` beside `REPOS_DIR` |
 | `WORK_LOG_EXCLUDE` | Project directories `/work-log-summary` leaves out, as semicolon-separated wildcards. Optional | none |
+| `BUILD_DIR` | Where Phing writes `{ext}.{version}.zip`. Optional | `E:xtensionsinstall_files` |
+| `UPDATE_SERVER_URL` | Base URL of your Joomla update server; each extension lives at `{URL}/{ext}/`. Written into each project CLAUDE.md | none |
+| `UPDATE_STAGING_DIR` | Local mirror of the update server, where `/release-update` stages files for upload | none |
 
 `config.bat` is gitignored — it will not be overwritten by updates.
 
@@ -204,25 +216,28 @@ Run `claude mcp list` from a project directory to confirm what that project can 
 
 The main project initialisation script for **Joomla extension development**. Run this when starting a new component, plugin, or module project.
 
-**What it does (10 steps):**
+**What it does (12 steps):**
 
 1. **Creates project directory** — `%PROJECTS_DIR%\<name>` with `.claude\` structure
 2. **Generates CLAUDE.md** — from `templates/CLAUDE.md.joomla-template` with all placeholders replaced (vendor namespace, repository name, domain, database connection)
-3. **Creates documentation stubs** — `project-ecosystem.md` and `architecture.md` in `.claude\`
-4. **Links agents** — runs `create_agent_symlinks.bat`, which junctions `.claude\agents` to this repository's `agents\` folder
-5. **Links includes** — runs `create_include_symlinks.bat`, which junctions `.claude\includes` to `includes\`
-6. **Links skills** — runs `create_skill_symlinks.bat`, which junctions each skill into `.claude\skills`
-7. **Links symlink.bat** — creates a symlink in the extension repository for easy access
-8. **Copies Phing templates** — copies build XML files into the repository's `Phing\` directory
-9. **Links utility scripts** — symlinks `init_joomla_project.bat`, `symlink.bat`, and `create_skill_symlinks.bat` into the project directory for convenience
-10. **Displays summary** — shows all created paths and next steps
+3. **Adds the Update Server section** — inserts it into a new CLAUDE.md, or appends it to a kept one that has none, so re-running the script on an existing project retro-fits it
+4. **Creates documentation stubs** — `project-ecosystem.md` and `architecture.md` in `.claude\`
+5. **Links agents** — runs `create_agent_symlinks.bat`, which junctions `.claude\agents` to this repository's `agents\` folder
+6. **Links includes** — runs `create_include_symlinks.bat`, which junctions `.claude\includes` to `includes\`
+7. **Links skills** — runs `create_skill_symlinks.bat`, which junctions each skill into `.claude\skills`
+8. **Links symlink.bat** — creates a symlink in the extension repository for easy access
+9. **Copies Phing templates** — copies build XML files into the repository's `Phing\` directory
+10. **Copies update server templates** — example update and changelog XML into the repository's `Updates\` directory
+11. **Links utility scripts** — symlinks `init_joomla_project.bat`, `symlink.bat`, and `create_skill_symlinks.bat` into the project directory for convenience
+12. **Displays summary** — shows all created paths and next steps
 
 **Prompts for:**
 - PHPStorm project name
 - Vendor namespace (e.g., `Acme`)
-- Repository folder name — **the answer chooses the layout**. Name a repository and the project is bound to that one, as before: it receives `symlink.bat` and the Phing templates. Press Enter instead for a project holding more than one repository, each junctioned into the project directory afterwards; steps 7 and 8 are skipped and the closing summary explains what to do next
+- Repository folder name — **the answer chooses the layout**. Name a repository and the project is bound to that one, as before: it receives `symlink.bat` and the Phing templates. Press Enter instead for a project holding more than one repository, each junctioned into the project directory afterwards; steps 8, 9 and 10 are skipped and the closing summary explains what to do next
 - Joomla domain / folder name (defaults to project name)
 - Database connection name (defaults to `<project>_dev`)
+- Update server base URL and staging directory (default to `UPDATE_SERVER_URL` and `UPDATE_STAGING_DIR` in `config.bat`; enter `-` to leave the section out)
 
 ### `symlink.bat`
 
@@ -262,6 +277,18 @@ Linking into a repository would otherwise set a trap: git walks into the junctio
 `.claude\agents` and `.claude\includes` each become a single junction over the matching folder here. Skills are junctioned one at a time, because Claude Code only discovers skills at the top level of `.claude\skills` while this repository nests some by category. Links to skills that have been removed from this repository are pruned; a real directory in `.claude\skills` is a project-local skill and is left alone.
 
 Run it once in any project set up with the earlier per-file symlinks to migrate it. The old link folders are replaced only when they contain nothing but links — if one holds a real file, the script stops and reports it rather than deleting it.
+
+### `scripts/Publish-JoomlaUpdate.ps1`
+
+Stages one extension release for its Joomla update server. It is what the `/release-update` skill runs.
+
+```
+powershell -File scripts\Publish-JoomlaUpdate.ps1 -Manifest <manifest.xml> [-Zip <zip>] [-StagingDir <dir>] [-WhatIf]
+```
+
+It reads the extension's type, element, client, folder and version from the manifest and its remote folder from `<updateservers>`; checks that the zip — by name and by the manifest inside it — is that version, and that `Updates\{ext}-changelog.xml` has items for it; then writes `{ext}-update.xml` with the download URL and SHA-512, the changelog and the zip to `UPDATE_STAGING_DIR\{ext}\`. For a package it also generates the package changelog block from the members' changelogs, and refuses if a member carries its own update server. It never uploads: it prints the upload list, zip first and update XML last. A different zip already staged under the same version stops the run. The rules are in `includes/joomla-update-server.md`.
+
+`scripts/Add-UpdateServerSection.ps1` is the helper `init_joomla_project.bat` uses to put the Update Server section into a project CLAUDE.md.
 
 ### `scripts/Set-PhpStormJunctionMappings.ps1`
 

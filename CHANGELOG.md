@@ -16,6 +16,28 @@ History before 2026-09-16 is in the git log.
 
 ### Added
 
+- **Joomla update server support.** Extensions can now update themselves through
+  System → Update → Extensions. `includes/joomla-update-server.md` is the single
+  reference: manifest `<changelogurl>`/`<updateservers>`, the update and changelog
+  XML formats, the element/client/folder values Joomla matches an update against
+  (a component without `<client>administrator</client>` is never offered as an
+  update), a `targetplatform` regex that cannot match the wrong Joomla version, and
+  packages — only the package has an update server, and its changelog is generated
+  from its members'. The new `/release-update` skill and
+  `scripts/Publish-JoomlaUpdate.ps1` stage a release (update XML with SHA-512,
+  changelog, zip) in a local folder mirroring the server, refusing a zip whose
+  version disagrees with the manifest, an empty changelog, or a second zip under an
+  already-staged version. Uploading stays manual; nothing holds credentials.
+  `/version-bump` opens each version's changelog block, `/ship-repo` adds items to
+  it per commit, and `init_joomla_project.bat` writes an **Update Server** section
+  into the project CLAUDE.md — appending it to a kept CLAUDE.md, so re-running the
+  script retro-fits an existing project. Server URLs live only in `config.bat` and
+  project CLAUDE.md files, never in this repository.
+  **Action required:** add `UPDATE_SERVER_URL`, `UPDATE_STAGING_DIR` (and optionally
+  `BUILD_DIR`) to `config.bat` — see `config.bat.example`; re-run
+  `create_skill_symlinks.bat` in each project to link `/release-update`; re-run
+  `init_joomla_project.bat` on a project, keeping its CLAUDE.md, to add the section.
+
 - **`joomla-build-agent`: rebuild only what changed.** Build a zip only for an
   extension whose version changed. A package rebuilds only the members with no
   `{ext}.{version}.zip` yet, reuses the rest, and copies them with
@@ -34,7 +56,7 @@ History before 2026-09-16 is in the git log.
 
 - **`/ship` is now `/ship-repo`.** Claude Code gained a built-in `ship` command, which
   took precedence, so the shared skill never loaded under its old name. Behaviour is
-  unchanged.
+  unchanged apart from the update-server changelog rule above.
   **Action required:** re-run `create_skill_symlinks.bat` in each project; it removes
   the dead `ship` link and adds `ship-repo`.
 
