@@ -14,6 +14,8 @@ History before 2026-09-16 is in the git log.
 
 ## [Unreleased]
 
+## [2026-12-16]
+
 ### Added
 
 - **Reading a 404 when checking an upload**, in `includes/joomla-update-server.md`
@@ -463,7 +465,8 @@ rebuilds the code reviewer around checks drawn from those defects.
 - **`joomla-less-builder` is now under version control.** It was gitignored, so it
   was the one agent a clone of this repository did not receive.
 
-[Unreleased]: https://github.com/Irata/ClaudeCode/compare/9306e1b...HEAD
+[Unreleased]: https://github.com/Irata/ClaudeCode/compare/5e600e5...HEAD
+[2026-12-16]: https://github.com/Irata/ClaudeCode/compare/9306e1b...5e600e5
 [2026-12-14]: https://github.com/Irata/ClaudeCode/compare/bda9982...9306e1b
 [2026-09-29]: https://github.com/Irata/ClaudeCode/compare/9169ca6...bda9982
 [2026-09-18]: https://github.com/Irata/ClaudeCode/compare/747c251...9169ca6
