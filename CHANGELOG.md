@@ -14,6 +14,8 @@ History before 2026-09-16 is in the git log.
 
 ## [Unreleased]
 
+## [2026-12-16]
+
 ### Added
 
 - **Bundle-only packages** in `includes/joomla-update-server.md`: the alternative
@@ -21,10 +23,6 @@ History before 2026-09-16 is in the git log.
   the package is used only for a first install and is never released with
   `/release-update`, and its version may stay a build-time token, so a plugin fix
   ships without a new package version.
-
-## [2026-12-16]
-
-### Added
 
 - **Reading a 404 when checking an upload**, in `includes/joomla-update-server.md`
   under "Verifying a Release". When the update server is itself a Joomla site, a
@@ -473,8 +471,8 @@ rebuilds the code reviewer around checks drawn from those defects.
 - **`joomla-less-builder` is now under version control.** It was gitignored, so it
   was the one agent a clone of this repository did not receive.
 
-[Unreleased]: https://github.com/Irata/ClaudeCode/compare/5e600e5...HEAD
-[2026-12-16]: https://github.com/Irata/ClaudeCode/compare/9306e1b...5e600e5
+[Unreleased]: https://github.com/Irata/ClaudeCode/compare/e324ae5...HEAD
+[2026-12-16]: https://github.com/Irata/ClaudeCode/compare/9306e1b...e324ae5
 [2026-12-14]: https://github.com/Irata/ClaudeCode/compare/bda9982...9306e1b
 [2026-09-29]: https://github.com/Irata/ClaudeCode/compare/9169ca6...bda9982
 [2026-09-18]: https://github.com/Irata/ClaudeCode/compare/747c251...9169ca6
