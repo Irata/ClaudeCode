@@ -206,6 +206,28 @@ leaves the old row in `#__update_sites`. Stop hosting the member's update XML (s
 stale site finds nothing) and delete the row under System → Update Sites, or remove
 it in the package's `script.php` `postflight()` when many sites are affected.
 
+### Bundle-only package (the alternative)
+
+A project may instead ship **each extension on its own update server** and keep the
+package only for a first install. Choose this when members release on their own
+cadence, e.g. a plugin fix that should not mean a new package version. The project
+`CLAUDE.md` must say which model it uses.
+
+| | Package `pkg_x` | Each member |
+|---|---|---|
+| `<updateservers>` | **No** | **Yes**, its own `{ext}/{ext}-update.xml` |
+| `<changelogurl>` | Optional | Yes |
+| Changelog XML | Not maintained | Hand-maintained |
+| Released with `/release-update` | **Never** | Yes, each on its own |
+
+- Never give both the package and its members a server: Joomla would offer the same
+  files twice, once by each route.
+- The package version may stay a build-time token (e.g. `__VERSION__` taking the
+  main component's), because the package is never staged. The script's refusals for
+  a token version and for members with servers apply only when releasing a package.
+- Installing the package installs each member from its own manifest, so each member
+  registers its own update site at that moment.
+
 ## Enabling an Existing Extension
 
 1. `/version-bump` — the first release that carries the update server is a new

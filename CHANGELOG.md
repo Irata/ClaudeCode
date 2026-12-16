@@ -14,6 +14,14 @@ History before 2026-09-16 is in the git log.
 
 ## [Unreleased]
 
+### Added
+
+- **Bundle-only packages** in `includes/joomla-update-server.md`: the alternative
+  to "only the package has a server". Every member carries its own update server,
+  the package is used only for a first install and is never released with
+  `/release-update`, and its version may stay a build-time token, so a plugin fix
+  ships without a new package version.
+
 ## [2026-12-16]
 
 ### Added
