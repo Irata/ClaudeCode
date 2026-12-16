@@ -257,6 +257,11 @@ is offered.
 ## Verifying a Release
 
 - Open `{UPDATE_SERVER_URL}/{ext}/{ext}-update.xml` in a browser after upload.
+  When the update server is itself a Joomla site, a **Joomla-styled 404 means the
+  file is not there**: Joomla's `.htaccess` only hands paths that do not exist to
+  `index.php`, and existing files are served directly. Probe the folder: `403` means
+  it exists (no index, listing off); a Joomla 404 means the folder is missing or
+  misnamed. `curl -I` shows which.
 - On a site with the previous version: System → Update → Extensions → *Find Updates*
   lists the new version; its *Changelog* shows this version's block; *Update*
   installs without a checksum warning.

@@ -14,6 +14,14 @@ History before 2026-09-16 is in the git log.
 
 ## [Unreleased]
 
+### Added
+
+- **Reading a 404 when checking an upload**, in `includes/joomla-update-server.md`
+  under "Verifying a Release". When the update server is itself a Joomla site, a
+  Joomla-styled 404 means the file is not on the server — Joomla's `.htaccess` only
+  passes missing paths to `index.php` — while `403` on the folder means it exists.
+  A misplaced upload otherwise looks like Joomla blocking the folder.
+
 ## [2026-12-14]
 
 ### Added
